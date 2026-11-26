@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque</title>
+    <script>
+        if (window.location.port === "63342") {
+            window.location.replace("http://localhost:8080/");
+        }
+    </script>
+    <link rel="stylesheet" href="/style.css" th:href="@{/style.css}">
+</head>
+<body>
+<header>
+    <h1>Sistema de Controle de Estoque</h1>
+    <p>Turma de Desenvolvimento de Sistemas - SENAI</p>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Cadastrar Novo Produto</h2>
+        <form th:action="@{/salvar}" th:object="${novoProduto}" method="post" class="form-grid">
+            <div>
+                <label for="nome">Nome do Produto:</label>
+                <input type="text" id="nome" th:field="*{nome}" placeholder="Ex: Teclado Mecânico" required>
+            </div>
+            <div>
+                <label for="categoria">Categoria:</label>
+                <input type="text" id="categoria" th:field="*{categoria}" placeholder="Ex: Periféricos" required>
+            </div>
+            <div>
+                <label for="preco">Preço Unitário (R$):</label>
+                <input type="number" step="0.01" min="0" id="preco" th:field="*{preco}" required>
+            </div>
+            <div>
+                <label for="quantidade">Qtd. Inicial:</label>
+                <input type="number" min="0" id="quantidade" th:field="*{quantidade}" required>
+            </div>
+            <div class="btn-area">
+                <button type="submit" class="btn btn-primary">Salvar Produto</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="header-tabela">
+            <h2>Produtos em Estoque</h2>
+
+            <form th:action="@{/}" method="get" class="form-busca">
+                <input type="text" name="busca" th:value="${busca}" placeholder="Buscar produto por nome...">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+                <a th:if="${busca != null and !busca.isEmpty()}" th:href="@{/}" class="btn btn-limpar">Limpar</a>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço Unit.</th>
+                <th>Estoque</th>
+                <th>Valor Total</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="prod : ${produtos}" th:classappend="${prod.quantidade < 5} ? 'estoque-baixo'">
+                <td th:text="${prod.id}">1</td>
+                <td th:text="${prod.nome}">Mouse Gamer</td>
+                <td th:text="${prod.categoria}">Periféricos</td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 2)}">R$ 150,00</td>
+                <td>
+                    <span th:text="${prod.quantidade} + ' un.'">10 un.</span>
+                    <span th:if="${prod.quantidade < 5}" class="badge-alerta">Estoque baixo</span>
+                </td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(prod.calcularValorTotalEstoque(), 1, 2)}">R$ 1500,00</td>
+                <td class="acoes">
+                    <a th:href="@{/adicionar/{id}(id=${prod.id})}" class="btn btn-add" title="Adicionar +1">+1</a>
+                    <a th:href="@{/remover/{id}(id=${prod.id})}" class="btn btn-sub" title="Remover -1">-1</a>
+                    <a th:href="@{/excluir/{id}(id=${prod.id})}" class="btn btn-del"
+                       onclick="return confirm('Excluir este produto?')">Excluir</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(produtos)}">
+                <td colspan="7" class="vazio">Nenhum produto cadastrado no banco de dados.</td>
+            </tr>
+            </tbody>
+            <tfoot th:if="${!#lists.isEmpty(produtos)}">
+            <tr class="rodape-total">
+                <td colspan="4"><strong>Total Geral em Estoque (<span th:text="${#lists.size(produtos)}">0</span> produtos)</strong></td>
+                <td><strong th:text="${totalItens} + ' un.'">0 un.</strong></td>
+                <td colspan="2"><strong th:text="'R$ ' + ${#numbers.formatDecimal(valorTotalGeral, 1, 2)}">R$ 0,00</strong></td>
+            </tr>
+            </tfoot>
+        </table>
+    </section>
+</main>
+</body>
+</html>
